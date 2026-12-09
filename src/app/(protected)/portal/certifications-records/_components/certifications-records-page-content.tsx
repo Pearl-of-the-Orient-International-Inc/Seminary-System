@@ -2,11 +2,10 @@
 
 import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
-import { Award, FileCheck2, FileStack, GraduationCap, LayoutGrid, MoreHorizontal, Plus, Rows3, ScrollText } from "lucide-react";
+import { Award, FileCheck2, FileStack, GraduationCap, LayoutGrid, Plus, Rows3, ScrollText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { GlobalDataTable } from "@/components/DataTable";
@@ -16,6 +15,7 @@ import { useAllSeminaryCredentialDocumentsQuery } from "@/features/seminary/semi
 import { documentTypeLabels, type SeminaryDocumentRecord, type SeminaryDocumentType } from "./certifications-records-data";
 import { DocumentTypeDialog } from "./document-type-dialog";
 import { documentRecordColumns } from "./document-record-columns";
+import { DiplomaGenerationSheet } from "./diploma-generation-sheet";
 import { DocumentGenerationSheet } from "./document-generation-sheet";
 
 type ViewMode = "grid" | "table";
@@ -70,7 +70,6 @@ export function CertificationsRecordsPageContent() {
           <GlobalDataTable
             columns={documentRecordColumns}
             data={filteredRecords}
-            cellAction={() => <DocumentActions />}
             filterPlaceholder="Search student, document, program, or reference number..."
             emptyMessage="No document records found."
             exportFileName="seminary-documents"
@@ -101,19 +100,25 @@ export function CertificationsRecordsPageContent() {
         setIsGeneratorOpen(true);
       }}
     />
-    <DocumentGenerationSheet
-      open={isGeneratorOpen}
-      onOpenChange={setIsGeneratorOpen}
-      documentType={documentType}
-    />
+    {documentType === "DIPLOMA" ? (
+      <DiplomaGenerationSheet
+        open={isGeneratorOpen}
+        onOpenChange={setIsGeneratorOpen}
+      />
+    ) : (
+      <DocumentGenerationSheet
+        open={isGeneratorOpen}
+        onOpenChange={setIsGeneratorOpen}
+        documentType={documentType}
+      />
+    )}
   </section>;
 }
 
 function DocumentGrid({ records }: { records: SeminaryDocumentRecord[] }) {
   if (!records.length) return <EmptyDocuments />;
-  return <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{records.map((record) => { const Icon = documentIcon[record.type]; return <Card key={record.id} className="group overflow-hidden border-border/70 py-0 shadow-xs transition-colors hover:border-primary/40"><CardContent className="space-y-4 px-4 py-4"><div className="flex items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-2"><span className="rounded-md bg-red-500 px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white">PDF</span><p className="truncate text-sm font-medium">{record.referenceNumber}</p></div><DocumentActions /></div><div className="flex gap-3"><div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-700/10 text-emerald-800 dark:bg-emerald-300/10 dark:text-emerald-200"><Icon className="size-5" /></div><div className="min-w-0 space-y-1"><p className="text-[10px] font-semibold uppercase text-muted-foreground">{documentTypeLabels[record.type]}</p><p className="line-clamp-2 text-sm font-semibold leading-snug">{record.title}</p></div></div><div className="rounded-xl bg-accent/45 p-3 text-sm"><p className="font-medium">{record.studentName}</p><p className="mt-1 text-xs text-muted-foreground">{record.program}</p></div><div className="flex items-center justify-between gap-3 text-xs text-muted-foreground"><span>{dateFormatter.format(new Date(record.issuedAt))}</span><Badge variant={statusVariant[record.status]}>{record.status.replaceAll("_", " ")}</Badge></div></CardContent></Card>; })}</div>;
+  return <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{records.map((record) => { const Icon = documentIcon[record.type]; return <Card key={record.id} className="group overflow-hidden border-border/70 py-0 shadow-xs transition-colors hover:border-primary/40"><CardContent className="space-y-4 px-4 py-4"><div className="flex min-w-0 items-center gap-2"><span className="rounded-md bg-red-500 px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-white">PDF</span><p className="truncate text-sm font-medium">{record.referenceNumber}</p></div><div className="flex gap-3"><div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-700/10 text-emerald-800 dark:bg-emerald-300/10 dark:text-emerald-200"><Icon className="size-5" /></div><div className="min-w-0 space-y-1"><p className="text-[10px] font-semibold uppercase text-muted-foreground">{documentTypeLabels[record.type]}</p><p className="line-clamp-2 text-sm font-semibold leading-snug">{record.title}</p></div></div><div className="rounded-xl bg-accent/45 p-3 text-sm"><p className="font-medium">{record.studentName}</p><p className="mt-1 text-xs text-muted-foreground">{record.program}</p></div><div className="flex items-center justify-between gap-3 text-xs text-muted-foreground"><span>{dateFormatter.format(new Date(record.issuedAt))}</span><Badge variant={statusVariant[record.status]}>{record.status.replaceAll("_", " ")}</Badge></div></CardContent></Card>; })}</div>;
 }
 
-function DocumentActions() { const { toast } = useToast(); return <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label="Open document actions"><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end"><DropdownMenuLabel>Actions</DropdownMenuLabel><DropdownMenuItem onClick={() => toast({ title: "Preview coming next", description: "Document previews will be connected during the backend phase.", variant: "info" })}>Preview document</DropdownMenuItem><DropdownMenuItem onClick={() => toast({ title: "Download coming next", description: "Generated documents will be available for download after backend integration.", variant: "info" })}>Download PDF</DropdownMenuItem></DropdownMenuContent></DropdownMenu>; }
 function EmptyDocuments() { return <div className="rounded-xl border border-dashed p-12 text-center"><FileStack className="mx-auto size-8 text-muted-foreground" /><p className="mt-3 font-medium">No documents found</p><p className="mt-1 text-sm text-muted-foreground">Choose another filter or create a new school document.</p></div>; }
 function SummaryCard({ title, value, subtitle, icon, tone }: { title: string; value: string; subtitle: string; icon: ReactNode; tone: string }) { return <div className="rounded-lg border bg-card p-4 shadow-xs"><div className="mb-2 flex items-center justify-between"><p className="text-xs font-medium uppercase text-muted-foreground">{title}</p><span className={`rounded-md p-1.5 ${tone}`}>{icon}</span></div><p className="text-2xl font-semibold">{value}</p><p className="mt-1 text-xs text-muted-foreground">{subtitle}</p></div>; }

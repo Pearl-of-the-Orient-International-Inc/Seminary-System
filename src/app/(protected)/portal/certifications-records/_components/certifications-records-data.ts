@@ -38,7 +38,7 @@ export type SeminaryDocumentRecord = {
 export const seminaryDocumentTemplates: SeminaryDocumentTemplate[] = [
   { value: "CERTIFICATE", title: "Certificate", description: "Create certificates of completion, enrollment, or good moral character.", icon: Award, available: false },
   { value: "TRANSCRIPT", title: "Transcript of Records", description: "Prepare an official academic transcript with subjects, grades, and units.", icon: FileSpreadsheet, available: true },
-  { value: "DIPLOMA", title: "Diploma", description: "Issue a formal diploma for a student who has completed a program.", icon: GraduationCap, available: false },
+  { value: "DIPLOMA", title: "Diploma", description: "Issue a formal diploma for a student who has completed a program.", icon: GraduationCap, available: true },
   { value: "ACADEMIC_RECORD", title: "Academic Record", description: "Generate a certified academic record or grade report for school use.", icon: ScrollText, available: false },
   { value: "CLEARANCE", title: "Clearance", description: "Prepare an official clearance or eligibility document for a student.", icon: ShieldCheck, available: false },
   { value: "OTHER", title: "Other Document", description: "Start a flexible school document for other registrar requirements.", icon: FileCheck2, available: false },
