@@ -25,6 +25,15 @@ type GenerateDiplomaBatchPdfInput = {
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
+// Student records are commonly stored in all caps. When uppercase output is
+// disabled, render a conventional title-cased recipient name instead of
+// passing that all-caps source value straight into the PDF.
+const toTitleCase = (value: string) =>
+  value
+    .trim()
+    .toLocaleLowerCase()
+    .replace(/(^|[\s'-])\p{L}/gu, (match) => match.toLocaleUpperCase());
+
 async function fetchAsBytes(url: string) {
   const response = await fetch(url);
   if (!response.ok) throw new Error("Unable to load the diploma template.");
@@ -97,7 +106,9 @@ export async function generateDiplomaBatchPdf({ layoutUrl, entries, namePlacemen
     const template = await PDFDocument.load(templateBytes.slice());
     const page = template.getPages()[0];
     const font = await resolveFont(template, namePlacement, customFonts);
-    const recipientName = namePlacement.forceUppercase ? entry.recipientName.trim().toUpperCase() : entry.recipientName.trim();
+    const recipientName = namePlacement.forceUppercase
+      ? entry.recipientName.trim().toLocaleUpperCase()
+      : toTitleCase(entry.recipientName);
     const shortestSide = Math.min(page.getWidth(), page.getHeight());
     // Diploma templates are normally landscape. Size recipient text from the
     // printable width so the Font Size control has a meaningful range.

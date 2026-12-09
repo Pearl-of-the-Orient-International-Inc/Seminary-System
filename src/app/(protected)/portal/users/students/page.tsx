@@ -422,7 +422,7 @@ const Page = () => {
 
           <div className="flex flex-col gap-2 sm:flex-row xl:justify-end">
             <Button asChild>
-              <Link href="/admin/users/students/new">
+              <Link href="/portal/users/students/new">
                 <Plus className="size-4" />
                 Add Student
               </Link>
