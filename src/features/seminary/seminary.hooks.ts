@@ -245,14 +245,17 @@ export const useBulkDeleteSeminaryStudentsMutation = () => {
   });
 };
 
-export const useSeminaryCoursesQuery = (params?: {
-  limit?: number;
-  modality?: string;
-  page?: number;
-  program?: string;
-  search?: string;
-  status?: string;
-}, options?: { enabled?: boolean }) =>
+export const useSeminaryCoursesQuery = (
+  params?: {
+    limit?: number;
+    modality?: string;
+    page?: number;
+    program?: string;
+    search?: string;
+    status?: string;
+  },
+  options?: { enabled?: boolean },
+) =>
   useQuery({
     queryKey: ["seminary", "courses", params],
     queryFn: () => seminaryApi.getSeminaryCourses(params),
@@ -349,8 +352,16 @@ export const useSeminaryAnnouncementsQuery = () =>
     staleTime: 30_000,
   });
 
-const invalidateSeminaryAnnouncements = (queryClient: ReturnType<typeof useQueryClient>) =>
-  queryClient.invalidateQueries({ queryKey: ["seminary", "announcements"] });
+export const usePublicSeminaryAnnouncementsQuery = () =>
+  useQuery({
+    queryKey: ["seminary", "public-announcements"],
+    queryFn: seminaryApi.getPublicSeminaryAnnouncements,
+    staleTime: 60_000,
+  });
+
+const invalidateSeminaryAnnouncements = (
+  queryClient: ReturnType<typeof useQueryClient>,
+) => queryClient.invalidateQueries({ queryKey: ["seminary", "announcements"] });
 
 export const useCreateSeminaryAnnouncementMutation = () => {
   const queryClient = useQueryClient();
@@ -388,7 +399,9 @@ export const useSeminaryCourseSchedulesQuery = (
     staleTime: 30_000,
   });
 
-const invalidateSeminaryCourseSchedules = (queryClient: ReturnType<typeof useQueryClient>) =>
+const invalidateSeminaryCourseSchedules = (
+  queryClient: ReturnType<typeof useQueryClient>,
+) =>
   queryClient.invalidateQueries({ queryKey: ["seminary", "course-schedules"] });
 
 export const useCreateSeminaryCourseScheduleMutation = () => {
@@ -418,11 +431,19 @@ export const useDeleteSeminaryCourseScheduleMutation = () => {
   });
 };
 
-const invalidateSeminaryDocumentRequests = (queryClient: ReturnType<typeof useQueryClient>) =>
-  queryClient.invalidateQueries({ queryKey: ["seminary", "document-requests"] });
+const invalidateSeminaryDocumentRequests = (
+  queryClient: ReturnType<typeof useQueryClient>,
+) =>
+  queryClient.invalidateQueries({
+    queryKey: ["seminary", "document-requests"],
+  });
 
-const invalidateSeminaryDocumentRequestTypes = (queryClient: ReturnType<typeof useQueryClient>) =>
-  queryClient.invalidateQueries({ queryKey: ["seminary", "document-request-types"] });
+const invalidateSeminaryDocumentRequestTypes = (
+  queryClient: ReturnType<typeof useQueryClient>,
+) =>
+  queryClient.invalidateQueries({
+    queryKey: ["seminary", "document-request-types"],
+  });
 
 export const useSeminaryDocumentRequestTypesQuery = (
   params?: Parameters<typeof seminaryApi.getSeminaryDocumentRequestTypes>[0],
@@ -529,6 +550,127 @@ export const useDeleteSeminaryStudyMaterialMutation = () => {
       });
     },
     meta: { feature: "seminary.studyMaterial.delete" },
+  });
+};
+
+export const useSeminaryLibraryResourcesQuery = (
+  params?: Parameters<typeof seminaryApi.getSeminaryLibraryResources>[0],
+) =>
+  useQuery({
+    queryKey: ["seminary", "library-resources", params],
+    queryFn: () => seminaryApi.getSeminaryLibraryResources(params),
+    staleTime: 30_000,
+  });
+
+export const usePublicSeminaryLibraryResourcesQuery = (
+  params?: Parameters<typeof seminaryApi.getPublicSeminaryLibraryResources>[0],
+) =>
+  useQuery({
+    queryKey: ["seminary", "public-library-resources", params],
+    queryFn: () => seminaryApi.getPublicSeminaryLibraryResources(params),
+    staleTime: 30_000,
+  });
+
+export const usePublicSeminaryLibraryResourceQuery = (resourceSlug: string) =>
+  useQuery({
+    queryKey: ["seminary", "public-library-resource", resourceSlug],
+    queryFn: () => seminaryApi.getPublicSeminaryLibraryResource(resourceSlug),
+    enabled: Boolean(resourceSlug),
+    staleTime: 30_000,
+  });
+
+export const useRecordPublicSeminaryLibraryResourceDownloadMutation = () =>
+  useMutation({
+    mutationFn: seminaryApi.recordPublicSeminaryLibraryResourceDownload,
+    throwOnError: false,
+  });
+
+export const useAddSeminaryLibraryResourceFavoriteMutation = () =>
+  useMutation({
+    mutationFn: seminaryApi.addSeminaryLibraryResourceFavorite,
+    throwOnError: false,
+  });
+
+export const useRemoveSeminaryLibraryResourceFavoriteMutation = () =>
+  useMutation({
+    mutationFn: seminaryApi.removeSeminaryLibraryResourceFavorite,
+    throwOnError: false,
+  });
+
+export const useMySeminaryLibraryBookmarksQuery = () =>
+  useQuery({
+    queryKey: ["seminary", "library", "bookmarks"],
+    queryFn: seminaryApi.getMySeminaryLibraryBookmarks,
+    staleTime: 30_000,
+  });
+
+export const useMySeminaryLibraryReadingHistoryQuery = () =>
+  useQuery({
+    queryKey: ["seminary", "library", "reading-history"],
+    queryFn: seminaryApi.getMySeminaryLibraryReadingHistory,
+    staleTime: 30_000,
+  });
+
+export const useMySeminaryLibrarySavedSearchesQuery = () =>
+  useQuery({
+    queryKey: ["seminary", "library", "saved-searches"],
+    queryFn: seminaryApi.getMySeminaryLibrarySavedSearches,
+    staleTime: 30_000,
+  });
+
+export const useCreateMySeminaryLibrarySavedSearchMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: seminaryApi.createMySeminaryLibrarySavedSearch,
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: ["seminary", "library", "saved-searches"],
+      }),
+  });
+};
+
+export const useDeleteMySeminaryLibrarySavedSearchMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: seminaryApi.deleteMySeminaryLibrarySavedSearch,
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: ["seminary", "library", "saved-searches"],
+      }),
+  });
+};
+
+const invalidateSeminaryLibraryResources = (
+  queryClient: ReturnType<typeof useQueryClient>,
+) =>
+  queryClient.invalidateQueries({
+    queryKey: ["seminary", "library-resources"],
+  });
+
+export const useCreateSeminaryLibraryResourceMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: seminaryApi.createSeminaryLibraryResource,
+    throwOnError: false,
+    onSuccess: () => invalidateSeminaryLibraryResources(queryClient),
+  });
+};
+
+export const useUpdateSeminaryLibraryResourceMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: seminaryApi.updateSeminaryLibraryResource,
+    throwOnError: false,
+    onSuccess: () => invalidateSeminaryLibraryResources(queryClient),
+  });
+};
+
+export const useDeleteSeminaryLibraryResourceMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: seminaryApi.deleteSeminaryLibraryResource,
+    throwOnError: false,
+    onSuccess: () => invalidateSeminaryLibraryResources(queryClient),
   });
 };
 
@@ -1109,15 +1251,52 @@ export const useSeminaryCredentialDocumentsQuery = (
 
 export const useAllSeminaryCredentialDocumentsQuery = (
   params?: Parameters<typeof seminaryApi.getAllSeminaryCredentialDocuments>[0],
-) => useQuery({ queryKey: ["seminary", "credential-documents", params], queryFn: () => seminaryApi.getAllSeminaryCredentialDocuments(params), staleTime: 30_000 });
+) =>
+  useQuery({
+    queryKey: ["seminary", "credential-documents", params],
+    queryFn: () => seminaryApi.getAllSeminaryCredentialDocuments(params),
+    staleTime: 30_000,
+  });
 
 export const useGenerateSeminaryTranscriptBatchMutation = () => {
   const queryClient = useQueryClient();
-  return useMutation({ mutationFn: seminaryApi.generateSeminaryTranscriptBatch, throwOnError: false, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["seminary", "credential-documents"] }) });
+  return useMutation({
+    mutationFn: seminaryApi.generateSeminaryTranscriptBatch,
+    throwOnError: false,
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: ["seminary", "credential-documents"],
+      }),
+  });
 };
 
-export const useSeminaryAttendanceQuery = (params: Parameters<typeof seminaryApi.getSeminaryAttendance>[0], options?: { enabled?: boolean }) => useQuery({ queryKey: ["seminary", "attendance", params], queryFn: () => seminaryApi.getSeminaryAttendance(params), enabled: options?.enabled ?? true, staleTime: 10_000 });
-export const useSeminaryAttendanceHistoryQuery = (params: Parameters<typeof seminaryApi.getSeminaryAttendanceHistory>[0], options?: { enabled?: boolean }) => useQuery({ queryKey: ["seminary", "attendance", "history", params], queryFn: () => seminaryApi.getSeminaryAttendanceHistory(params), enabled: options?.enabled ?? Boolean(params.applicationId), staleTime: 10_000 });
-export const useSaveSeminaryAttendanceMutation = () => { const queryClient = useQueryClient(); return useMutation({ mutationFn: seminaryApi.saveSeminaryAttendance, onSuccess: () => queryClient.invalidateQueries({ queryKey: ["seminary", "attendance"] }) }); };
+export const useSeminaryAttendanceQuery = (
+  params: Parameters<typeof seminaryApi.getSeminaryAttendance>[0],
+  options?: { enabled?: boolean },
+) =>
+  useQuery({
+    queryKey: ["seminary", "attendance", params],
+    queryFn: () => seminaryApi.getSeminaryAttendance(params),
+    enabled: options?.enabled ?? true,
+    staleTime: 10_000,
+  });
+export const useSeminaryAttendanceHistoryQuery = (
+  params: Parameters<typeof seminaryApi.getSeminaryAttendanceHistory>[0],
+  options?: { enabled?: boolean },
+) =>
+  useQuery({
+    queryKey: ["seminary", "attendance", "history", params],
+    queryFn: () => seminaryApi.getSeminaryAttendanceHistory(params),
+    enabled: options?.enabled ?? Boolean(params.applicationId),
+    staleTime: 10_000,
+  });
+export const useSaveSeminaryAttendanceMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: seminaryApi.saveSeminaryAttendance,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["seminary", "attendance"] }),
+  });
+};
 
 export { toApiError };

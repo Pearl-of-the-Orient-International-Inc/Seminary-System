@@ -129,23 +129,36 @@ export type SeminaryApplicationStatus =
 export type SeminaryPaymentStatus = "PENDING" | "VERIFIED" | "REJECTED";
 
 export type SeminaryFeeCollectionStatus =
-  "PENDING" | "PARTIALLY_PAID" | "PAID" | "OVERDUE";
+  | "PENDING"
+  | "PARTIALLY_PAID"
+  | "PAID"
+  | "OVERDUE";
 
 export type SeminaryStudentStatus =
-  "ACTIVE" | "GRADUATING" | "LEAVE_OF_ABSENCE" | "INACTIVE";
+  | "ACTIVE"
+  | "GRADUATING"
+  | "LEAVE_OF_ABSENCE"
+  | "INACTIVE";
 
 export type SeminaryEnrollmentType =
-  "REGULAR" | "TRANSFEREE" | "CROSS_ENROLLEE";
+  | "REGULAR"
+  | "TRANSFEREE"
+  | "CROSS_ENROLLEE";
 
 export type SeminarySchoolAffiliation = "IN_HOUSE" | "PARTNER_SCHOOL";
 
 export type SeminaryCredentialDocumentType =
-  "DIPLOMA" | "CERTIFICATE" | "TRANSCRIPT";
+  | "DIPLOMA"
+  | "CERTIFICATE"
+  | "TRANSCRIPT";
 
 export type SeminaryCredentialDocumentStatus = "ACTIVE" | "REVOKED" | "VOID";
 
 export type SeminaryProgramLevel =
-  "CERTIFICATE" | "BACHELOR" | "MASTER_WITH_THESIS" | "DOCTORATE_WITH_DISSERTATION";
+  | "CERTIFICATE"
+  | "BACHELOR"
+  | "MASTER_WITH_THESIS"
+  | "DOCTORATE_WITH_DISSERTATION";
 
 export type SeminaryCourseModality = "FACE_TO_FACE" | "ONLINE" | "BOTH";
 
@@ -222,7 +235,10 @@ export type SeminaryAcademicYearSession = "CURRENT" | "PREVIOUS" | "UPCOMING";
 export type SeminaryAcademicYearStatus = "ACTIVE" | "UPCOMING" | "COMPLETED";
 
 export type SeminaryInstructorStatus =
-  "ACTIVE" | "PART_TIME" | "ON_LEAVE" | "INACTIVE";
+  | "ACTIVE"
+  | "PART_TIME"
+  | "ON_LEAVE"
+  | "INACTIVE";
 
 export type SeminaryInstructorRank =
   | "ADJUNCT_INSTRUCTOR"
@@ -457,7 +473,12 @@ export interface SeminaryDashboardData {
     submittedDocuments: number;
   };
   enrollmentTrend: { date: string; enrolled: number; pending: number }[];
-  paymentStatusTrend: { period: string; verified: number; pending: number; rejected: number }[];
+  paymentStatusTrend: {
+    period: string;
+    verified: number;
+    pending: number;
+    rejected: number;
+  }[];
   programDistribution: { name: SeminaryProgramLevel | null; value: number }[];
   recentApplications: {
     id: string;
@@ -487,15 +508,45 @@ export interface SeminaryDashboardResponse {
   data: SeminaryDashboardData;
 }
 
-export type SeminaryReportScope = "INSTITUTIONAL" | "ACADEMIC" | "FINANCE" | "REGISTRAR";
+export type SeminaryReportScope =
+  | "INSTITUTIONAL"
+  | "ACADEMIC"
+  | "FINANCE"
+  | "REGISTRAR";
 
 export interface SeminaryReportsData {
   period: { startDate: string; endDate: string };
   scope: SeminaryReportScope;
-  summary: { totalEnrollees: number; totalCollections: number; completionRate: number; retentionRate: number };
-  monthlyPerformance: { month: string; enrollment: number; collection: number; completionRate: number }[];
-  programs: { name: SeminaryProgramLevel; enrollees: number; collection: number; collectionRate: number; completionRate: number; retentionRate: number; gradeRecords: number }[];
-  operationalReports: { reportId: string; reportName: string; program: string; generatedOn: string; pendingItems: number; collectionRate: number; status: "Healthy" | "Watchlist" | "Critical" }[];
+  summary: {
+    totalEnrollees: number;
+    totalCollections: number;
+    completionRate: number;
+    retentionRate: number;
+  };
+  monthlyPerformance: {
+    month: string;
+    enrollment: number;
+    collection: number;
+    completionRate: number;
+  }[];
+  programs: {
+    name: SeminaryProgramLevel;
+    enrollees: number;
+    collection: number;
+    collectionRate: number;
+    completionRate: number;
+    retentionRate: number;
+    gradeRecords: number;
+  }[];
+  operationalReports: {
+    reportId: string;
+    reportName: string;
+    program: string;
+    generatedOn: string;
+    pendingItems: number;
+    collectionRate: number;
+    status: "Healthy" | "Watchlist" | "Critical";
+  }[];
 }
 
 export interface SeminaryReportsResponse {
@@ -534,7 +585,15 @@ export interface SeminaryDocumentRequest {
   documentType: SeminaryDocumentRequestType;
   studentApplication: Pick<
     SeminaryApplicationDetails,
-    "id" | "studentId" | "givenName" | "middleName" | "surname" | "emailAddress" | "mobilePhone" | "programLevel" | "programCourse"
+    | "id"
+    | "studentId"
+    | "givenName"
+    | "middleName"
+    | "surname"
+    | "emailAddress"
+    | "mobilePhone"
+    | "programLevel"
+    | "programCourse"
   >;
   reviewedByUser: { id: string; name: string } | null;
   releasedByUser: { id: string; name: string } | null;
@@ -584,6 +643,90 @@ export interface SeminaryStudyMaterialPayload {
   fileName: string;
   mimeType?: string;
   fileSize?: number;
+}
+
+export type SeminaryLibraryResourceCategory =
+  | "EBOOK"
+  | "ACADEMIC_JOURNAL"
+  | "THESIS_DISSERTATION"
+  | "ARCHIVE_COLLECTION";
+
+export interface SeminaryLibraryResource {
+  id: string;
+  title: string;
+  author: string | null;
+  description: string | null;
+  abstract: string | null;
+  keywords: string[];
+  references: string | null;
+  primaryLanguage: string | null;
+  subjects: string[];
+  journalSection: string | null;
+  publicationDate: string | null;
+  doi: string | null;
+  iz: string | null;
+  category: SeminaryLibraryResourceCategory;
+  status: SeminaryStudyMaterialStatus;
+  fileUrl: string;
+  fileName: string;
+  mimeType: string | null;
+  fileSize: number | null;
+  thumbnailUrl: string | null;
+  views: number;
+  downloads: number;
+  favorites: number;
+  isFavorited?: boolean;
+  uploadedByName: string;
+  uploadedByRole: string;
+  uploadedByUserId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SeminaryLibraryResourcePayload {
+  title: string;
+  author?: string;
+  description?: string;
+  abstract?: string;
+  keywords?: string[];
+  references?: string;
+  primaryLanguage?: string;
+  subjects?: string[];
+  journalSection?: string;
+  publicationDate?: string | null;
+  doi?: string;
+  iz?: string;
+  category: SeminaryLibraryResourceCategory;
+  status?: SeminaryStudyMaterialStatus;
+  fileUrl: string;
+  fileName: string;
+  mimeType?: string;
+  fileSize?: number;
+  thumbnailUrl?: string | null;
+}
+
+export interface SeminaryLibraryResourceInteractionResponse {
+  code: string;
+  message: string;
+  data: {
+    downloads?: number;
+    favorites?: number;
+    isFavorited?: boolean;
+  };
+}
+
+export interface SeminaryLibrarySavedSearch {
+  id: string;
+  label: string | null;
+  query: string | null;
+  category: SeminaryLibraryResourceCategory | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SeminaryLibraryHistoryEntry extends SeminaryLibraryResource {
+  lastViewedAt: string;
+  viewCount: number;
 }
 
 export interface SeminaryAssignment {
@@ -1038,6 +1181,25 @@ export interface SeminaryAnnouncementResponse {
   data: SeminaryAnnouncement;
 }
 
+export interface SeminaryPublicAnnouncement {
+  id: string;
+  title: string;
+  summary: string | null;
+  kind: SeminaryAnnouncementKind;
+  category: SeminaryAnnouncementCategory;
+  location: string | null;
+  allDay: boolean;
+  startsAt: string;
+  endsAt: string | null;
+  createdAt: string;
+}
+
+export interface SeminaryPublicAnnouncementsResponse {
+  code: string;
+  message: string;
+  data: SeminaryPublicAnnouncement[];
+}
+
 export interface SeminaryDocumentRequestTypesResponse {
   code: string;
   message: string;
@@ -1078,6 +1240,19 @@ export interface SeminaryStudyMaterialResponse {
   code: string;
   message: string;
   data: SeminaryStudyMaterial;
+}
+
+export interface SeminaryLibraryResourcesResponse {
+  code: string;
+  message: string;
+  data: SeminaryLibraryResource[];
+  meta?: { page: number; limit: number; total: number; totalPages: number };
+}
+
+export interface SeminaryLibraryResourceResponse {
+  code: string;
+  message: string;
+  data: SeminaryLibraryResource;
 }
 
 export interface SeminaryAssignmentsResponse {
@@ -1269,7 +1444,25 @@ export interface SeminaryCredentialDocumentsPagedResponse extends SeminaryCreden
   meta: { page: number; limit: number; total: number; totalPages: number };
 }
 
-export interface SeminaryAttendanceRecord { applicationId: string; rollNo: string; studentName: string; status: "PRESENT" | "ABSENT" | "LATE"; remarks: string; }
-export interface SeminaryAttendanceResponse { code: string; message: string; data: SeminaryAttendanceRecord[]; }
-export interface SeminaryAttendanceHistoryEntry { date: string; status: "PRESENT" | "ABSENT" | "LATE"; remarks: string; }
-export interface SeminaryAttendanceHistoryResponse { code: string; message: string; data: SeminaryAttendanceHistoryEntry[]; }
+export interface SeminaryAttendanceRecord {
+  applicationId: string;
+  rollNo: string;
+  studentName: string;
+  status: "PRESENT" | "ABSENT" | "LATE";
+  remarks: string;
+}
+export interface SeminaryAttendanceResponse {
+  code: string;
+  message: string;
+  data: SeminaryAttendanceRecord[];
+}
+export interface SeminaryAttendanceHistoryEntry {
+  date: string;
+  status: "PRESENT" | "ABSENT" | "LATE";
+  remarks: string;
+}
+export interface SeminaryAttendanceHistoryResponse {
+  code: string;
+  message: string;
+  data: SeminaryAttendanceHistoryEntry[];
+}

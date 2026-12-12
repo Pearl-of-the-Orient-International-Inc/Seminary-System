@@ -24,6 +24,7 @@ import type {
   SeminaryAnnouncementPayload,
   SeminaryAnnouncementResponse,
   SeminaryAnnouncementsResponse,
+  SeminaryPublicAnnouncementsResponse,
   SeminaryCoursePayload,
   SeminaryCourseResponse,
   SeminaryCourseSchedulePayload,
@@ -71,6 +72,14 @@ import type {
   SeminaryStudyMaterialsResponse,
   SeminaryStudyMaterialStatus,
   SeminaryStudyMaterialType,
+  SeminaryLibraryResourceCategory,
+  SeminaryLibraryResource,
+  SeminaryLibraryResourceInteractionResponse,
+  SeminaryLibraryResourcePayload,
+  SeminaryLibraryResourceResponse,
+  SeminaryLibraryResourcesResponse,
+  SeminaryLibraryHistoryEntry,
+  SeminaryLibrarySavedSearch,
   SeminaryStudentPayload,
   SeminaryStudentBulkImportResponse,
   SeminaryStudentResponse,
@@ -280,10 +289,9 @@ export async function getSeminaryCourses(params?: {
   search?: string;
   status?: string;
 }) {
-  const { data } = await api.get<SeminaryCoursesResponse>(
-    "/seminary/courses",
-    { params },
-  );
+  const { data } = await api.get<SeminaryCoursesResponse>("/seminary/courses", {
+    params,
+  });
 
   return data;
 }
@@ -349,16 +357,29 @@ export async function getSeminaryDashboard(params?: {
 export async function getSeminaryReports(params?: {
   startDate?: string;
   endDate?: string;
-  programLevel?: "CERTIFICATE" | "BACHELOR" | "MASTER_WITH_THESIS" | "DOCTORATE_WITH_DISSERTATION";
+  programLevel?:
+    | "CERTIFICATE"
+    | "BACHELOR"
+    | "MASTER_WITH_THESIS"
+    | "DOCTORATE_WITH_DISSERTATION";
   scope?: SeminaryReportScope;
 }) {
-  const { data } = await api.get<SeminaryReportsResponse>("/seminary/reports", { params });
+  const { data } = await api.get<SeminaryReportsResponse>("/seminary/reports", {
+    params,
+  });
   return data;
 }
 
 export async function getSeminaryAnnouncements() {
   const { data } = await api.get<SeminaryAnnouncementsResponse>(
     "/seminary/announcements",
+  );
+  return data;
+}
+
+export async function getPublicSeminaryAnnouncements() {
+  const { data } = await api.get<SeminaryPublicAnnouncementsResponse>(
+    "/seminary/public/announcements",
   );
   return data;
 }
@@ -443,7 +464,9 @@ export async function getSeminaryDocumentRequestTypes(params?: {
 }) {
   const { data } = await api.get<SeminaryDocumentRequestTypesResponse>(
     "/seminary/document-request-types",
-    { params: { includeInactive: params?.includeInactive ? "true" : undefined } },
+    {
+      params: { includeInactive: params?.includeInactive ? "true" : undefined },
+    },
   );
   return data;
 }
@@ -560,6 +583,135 @@ export async function deleteSeminaryStudyMaterial(id: string) {
   return data;
 }
 
+export async function getSeminaryLibraryResources(params?: {
+  limit?: number;
+  page?: number;
+  search?: string;
+  status?: SeminaryStudyMaterialStatus;
+  category?: SeminaryLibraryResourceCategory;
+}) {
+  const { data } = await api.get<SeminaryLibraryResourcesResponse>(
+    "/seminary/library-resources",
+    { params },
+  );
+  return data;
+}
+
+export async function getPublicSeminaryLibraryResources(params?: {
+  limit?: number;
+  page?: number;
+  search?: string;
+  category?: SeminaryLibraryResourceCategory;
+}) {
+  const { data } = await api.get<SeminaryLibraryResourcesResponse>(
+    "/seminary/public/library-resources",
+    { params },
+  );
+  return data;
+}
+
+export async function getPublicSeminaryLibraryResource(resourceSlug: string) {
+  const { data } = await api.get<SeminaryLibraryResourceResponse>(
+    `/seminary/public/library-resources/${encodeURIComponent(resourceSlug)}`,
+  );
+  return data;
+}
+
+export async function recordPublicSeminaryLibraryResourceDownload(id: string) {
+  const { data } = await api.post<SeminaryLibraryResourceInteractionResponse>(
+    `/seminary/public/library-resources/${encodeURIComponent(id)}/download`,
+  );
+  return data;
+}
+
+export async function addSeminaryLibraryResourceFavorite(id: string) {
+  const { data } = await api.post<SeminaryLibraryResourceInteractionResponse>(
+    `/seminary/library-resources/${encodeURIComponent(id)}/favorite`,
+  );
+  return data;
+}
+
+export async function removeSeminaryLibraryResourceFavorite(id: string) {
+  const { data } = await api.delete<SeminaryLibraryResourceInteractionResponse>(
+    `/seminary/library-resources/${encodeURIComponent(id)}/favorite`,
+  );
+  return data;
+}
+
+export async function getMySeminaryLibraryBookmarks() {
+  const { data } = await api.get<{
+    code: string;
+    data: SeminaryLibraryResource[];
+  }>("/seminary/library/my-bookmarks");
+  return data;
+}
+
+export async function getMySeminaryLibraryReadingHistory() {
+  const { data } = await api.get<{
+    code: string;
+    data: SeminaryLibraryHistoryEntry[];
+  }>("/seminary/library/reading-history");
+  return data;
+}
+
+export async function getMySeminaryLibrarySavedSearches() {
+  const { data } = await api.get<{
+    code: string;
+    data: SeminaryLibrarySavedSearch[];
+  }>("/seminary/library/saved-searches");
+  return data;
+}
+
+export async function createMySeminaryLibrarySavedSearch(payload: {
+  label?: string;
+  query?: string;
+  category?: SeminaryLibraryResourceCategory;
+}) {
+  const { data } = await api.post<{
+    code: string;
+    data: SeminaryLibrarySavedSearch;
+  }>("/seminary/library/saved-searches", payload);
+  return data;
+}
+
+export async function deleteMySeminaryLibrarySavedSearch(id: string) {
+  const { data } = await api.delete<{ code: string }>(
+    `/seminary/library/saved-searches/${encodeURIComponent(id)}`,
+  );
+  return data;
+}
+
+export async function createSeminaryLibraryResource(
+  payload: SeminaryLibraryResourcePayload,
+) {
+  const { data } = await api.post<SeminaryLibraryResourceResponse>(
+    "/seminary/library-resources",
+    payload,
+  );
+  return data;
+}
+
+export async function updateSeminaryLibraryResource({
+  id,
+  payload,
+}: {
+  id: string;
+  payload: SeminaryLibraryResourcePayload;
+}) {
+  const { data } = await api.put<SeminaryLibraryResourceResponse>(
+    `/seminary/library-resources/${encodeURIComponent(id)}`,
+    payload,
+  );
+  return data;
+}
+
+export async function deleteSeminaryLibraryResource(id: string) {
+  const { data } = await api.delete<{ code: string; message: string }>(
+    `/seminary/library-resources/${encodeURIComponent(id)}`,
+  );
+  return data;
+}
+
 export async function getSeminaryAssignments(params?: {
   limit?: number;
   page?: number;
@@ -575,7 +727,9 @@ export async function getSeminaryAssignments(params?: {
   return data;
 }
 
-export async function createSeminaryAssignment(payload: SeminaryAssignmentPayload) {
+export async function createSeminaryAssignment(
+  payload: SeminaryAssignmentPayload,
+) {
   const { data } = await api.post<SeminaryAssignmentResponse>(
     "/seminary/assignments",
     payload,
@@ -1078,19 +1232,63 @@ export async function getSeminaryCredentialDocuments({
   return data;
 }
 
-export async function getAllSeminaryCredentialDocuments(params?: { page?: number; limit?: number; search?: string; type?: SeminaryCredentialDocumentType }) {
-  const { data } = await api.get<SeminaryCredentialDocumentsPagedResponse>("/seminary/credential-documents", { params });
+export async function getAllSeminaryCredentialDocuments(params?: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  type?: SeminaryCredentialDocumentType;
+}) {
+  const { data } = await api.get<SeminaryCredentialDocumentsPagedResponse>(
+    "/seminary/credential-documents",
+    { params },
+  );
   return data;
 }
 
 export async function generateSeminaryTranscriptBatch(studentIds: string[]) {
-  const { data } = await api.post<SeminaryCredentialDocumentsResponse>("/seminary/credential-documents/transcripts/batch", { studentIds });
+  const { data } = await api.post<SeminaryCredentialDocumentsResponse>(
+    "/seminary/credential-documents/transcripts/batch",
+    { studentIds },
+  );
   return data;
 }
 
-export async function getSeminaryAttendance(params: { academicYear: string; program: string; courseId: string; date: string }) { const { data } = await api.get<SeminaryAttendanceResponse>("/seminary/attendance", { params }); return data; }
-export async function getSeminaryAttendanceHistory(params: { applicationId: string; month: string }) { const { data } = await api.get<SeminaryAttendanceHistoryResponse>(`/seminary/attendance/history/${params.applicationId}`, { params: { month: params.month } }); return data; }
-export async function saveSeminaryAttendance(payload: { academicYear: string; program: string; courseId: string; date: string; entries: Array<{ applicationId: string; status: "PRESENT" | "ABSENT" | "LATE"; remarks?: string }> }) { const { data } = await api.put("/seminary/attendance", payload); return data; }
+export async function getSeminaryAttendance(params: {
+  academicYear: string;
+  program: string;
+  courseId: string;
+  date: string;
+}) {
+  const { data } = await api.get<SeminaryAttendanceResponse>(
+    "/seminary/attendance",
+    { params },
+  );
+  return data;
+}
+export async function getSeminaryAttendanceHistory(params: {
+  applicationId: string;
+  month: string;
+}) {
+  const { data } = await api.get<SeminaryAttendanceHistoryResponse>(
+    `/seminary/attendance/history/${params.applicationId}`,
+    { params: { month: params.month } },
+  );
+  return data;
+}
+export async function saveSeminaryAttendance(payload: {
+  academicYear: string;
+  program: string;
+  courseId: string;
+  date: string;
+  entries: Array<{
+    applicationId: string;
+    status: "PRESENT" | "ABSENT" | "LATE";
+    remarks?: string;
+  }>;
+}) {
+  const { data } = await api.put("/seminary/attendance", payload);
+  return data;
+}
 
 export async function verifySeminaryCredentialDocument(token: string) {
   const { data } = await api.get<SeminaryCredentialDocumentResponse>(

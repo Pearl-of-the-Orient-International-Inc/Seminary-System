@@ -120,6 +120,11 @@ const sections: SidebarSection[] = [
         icon: IconSchool,
       },
       {
+        title: "Digital Library",
+        url: "/portal/resources",
+        icon: IconBooks,
+      },
+      {
         title: "Attendance Management",
         url: "/portal/academics/attendance",
         icon: IconChartBar,

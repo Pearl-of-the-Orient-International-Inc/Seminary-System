@@ -1,5 +1,11 @@
+/* eslint-disable @next/next/no-img-element */
+/* eslint-disable react-hooks/exhaustive-deps */
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Archive,
   ArrowRight,
@@ -15,112 +21,114 @@ import {
   Mail,
   Newspaper,
   Phone,
-  Play,
   Search,
   type LucideIcon,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  usePublicSeminaryAnnouncementsQuery,
+  usePublicSeminaryLibraryResourcesQuery,
+} from "@/features/seminary/seminary.hooks";
+import type {
+  SeminaryLibraryResource,
+  SeminaryLibraryResourceCategory,
+} from "@/features/seminary/seminary.types";
 
 const resourceTypes: {
   title: string;
   description: string;
-  count: string;
+  category: SeminaryLibraryResourceCategory;
   icon: LucideIcon;
 }[] = [
   {
     title: "E-Books",
     description: "Access thousands of digital books and reference materials.",
-    count: "2,400+ Titles",
+    category: "EBOOK",
     icon: BookOpen,
   },
   {
     title: "Academic Journals",
     description: "Scholarly articles and peer-reviewed journals.",
-    count: "1,875+ Journals",
+    category: "ACADEMIC_JOURNAL",
     icon: Newspaper,
   },
   {
     title: "Thesis & Dissertations",
     description: "Research papers and academic dissertations.",
-    count: "575+ Papers",
+    category: "THESIS_DISSERTATION",
     icon: FileText,
   },
   {
     title: "Archives & Collections",
     description: "Historical documents and special collections.",
-    count: "230+ Collections",
+    category: "ARCHIVE_COLLECTION",
     icon: Archive,
   },
 ];
 
-const featuredResources = [
-  {
-    title: "Theology for the Church",
-    author: "Dennis, Allen",
-    type: "E-Book",
-    cover: "bg-[#5b1f1f]",
-    description:
-      "A comprehensive introduction to biblical doctrines and application in ministry.",
-    action: "View",
-  },
-  {
-    title: "Church History",
-    author: "Williams, Philip",
-    type: "E-Book",
-    cover: "bg-[#b58a55]",
-    description:
-      "A classic account of the development of the Christian church from apostolic times.",
-    action: "View",
-  },
-  {
-    title: "The Gospel of John",
-    author: "D.A. Carson",
-    type: "E-Book",
-    cover: "bg-[#173f33]",
-    description:
-      "An in-depth commentary on the Gospel of John by renowned scholar D.A. Carson.",
-    action: "View",
-  },
-  {
-    title: "Systematic Theology",
-    author: "Wayne Grudem",
-    type: "E-Book",
-    cover: "bg-[#11243d]",
-    description:
-      "An in-depth exploration of Christian doctrines and theological truth.",
-    action: "View",
-  },
-];
+const categoryLabel: Record<SeminaryLibraryResourceCategory, string> = {
+  EBOOK: "E-Book",
+  ACADEMIC_JOURNAL: "Academic Journal",
+  THESIS_DISSERTATION: "Thesis & Dissertation",
+  ARCHIVE_COLLECTION: "Archive & Collection",
+};
 
-const announcements = [
-  {
-    title: "New Resource Added",
-    description: "New journals and e-books added this month.",
-    icon: BookOpen,
-  },
-  {
-    title: "Database Update",
-    description: "Several databases have been updated for better access.",
-    icon: CalendarClock,
-  },
-  {
-    title: "Maintenance Schedule",
-    description: "Library system will undergo maintenance on May 25, 2025 from 8:00 AM - 4:00 AM.",
-    icon: CalendarClock,
-  },
-];
+const resourceSlug = (resource: SeminaryLibraryResource) =>
+  `${resource.title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "")}-${resource.id}`;
 
 const quickLinks = [
-  "My Bookmarks",
-  "My Reading History",
-  "Saved Searches",
-  "Citation Generator",
-  "Research Guides",
-  "User Guides (How to Use)",
+  { label: "My Bookmarks", href: "/resources/my-library?tab=bookmarks" },
+  { label: "My Reading History", href: "/resources/my-library?tab=history" },
+  { label: "Saved Searches", href: "/resources/my-library?tab=searches" },
+  { label: "Citation Generator", href: "/resources/citation-generator" },
 ];
 
 const Page = () => {
+  const params = useSearchParams();
+  const [search, setSearch] = useState(() => params.get("search") ?? "");
+  const [category, setCategory] = useState<
+    "ALL" | SeminaryLibraryResourceCategory
+  >(() => (params.get("category") as SeminaryLibraryResourceCategory) ?? "ALL");
+  const [showAll, setShowAll] = useState(false);
+  const resourcesQuery = usePublicSeminaryLibraryResourcesQuery({ limit: 100 });
+  const announcementsQuery = usePublicSeminaryAnnouncementsQuery();
+  const resources = resourcesQuery.data?.data ?? [];
+  const announcements = announcementsQuery.data?.data ?? [];
+  const filteredResources = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return resources.filter((resource) => {
+      const matchesCategory =
+        category === "ALL" || resource.category === category;
+      const matchesSearch =
+        !query ||
+        [
+          resource.title,
+          resource.author,
+          resource.description,
+          resource.abstract,
+          resource.subjects.join(" "),
+        ]
+          .filter(Boolean)
+          .some((value) => value?.toLowerCase().includes(query));
+      return matchesCategory && matchesSearch;
+    });
+  }, [category, resources, search]);
+  const visibleResources = showAll
+    ? filteredResources
+    : filteredResources.slice(0, 4);
+
   return (
     <main className="bg-white text-[#0b3327]">
       <section className="relative isolate min-h-72 overflow-hidden bg-[#082f25] text-white">
@@ -164,23 +172,42 @@ const Page = () => {
               <div className="mt-5 flex flex-col gap-3 md:flex-row">
                 <div className="flex min-h-11 flex-1 items-center gap-3 rounded-md border border-[#0b3327]/10 bg-white px-4">
                   <Search className="size-4 text-[#0b4b39]" />
-                  <span className="text-sm text-[#31463f]/65">
-                    Search books, articles, journals, authors, topics...
-                  </span>
+                  <Input
+                    value={search}
+                    onChange={(event) => {
+                      setSearch(event.target.value);
+                      setShowAll(true);
+                    }}
+                    placeholder="Search books, articles, journals, authors, topics..."
+                    className="h-9 border-0 px-0 shadow-none focus-visible:ring-0"
+                  />
                 </div>
-                <Button
-                  variant="outline"
-                  className="h-11 rounded-md bg-white px-5 text-sm font-semibold text-[#0b3327] shadow-none"
+                <Select
+                  value={category}
+                  onValueChange={(value) => {
+                    setCategory(
+                      value as "ALL" | SeminaryLibraryResourceCategory,
+                    );
+                    setShowAll(true);
+                  }}
                 >
-                  All Resources
-                  <ChevronRight className="size-4 rotate-90" />
-                </Button>
-                <Button className="h-11 rounded-md bg-[#003f2b] px-5 text-sm font-semibold text-white shadow-none hover:bg-[#07533a]">
-                  <Search className="size-4" />
-                </Button>
+                  <SelectTrigger className="h-11 min-w-52 border-[#0b3327]/10 bg-white text-sm font-semibold text-[#0b3327]">
+                    <SelectValue placeholder="All resources" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL">All resources</SelectItem>
+                    {resourceTypes.map((type) => (
+                      <SelectItem key={type.category} value={type.category}>
+                        {type.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="mt-4 flex flex-wrap gap-2 text-xs text-[#31463f]">
-                <span className="font-bold text-[#0b3327]">Popular searches:</span>
+                <span className="font-bold text-[#0b3327]">
+                  Popular searches:
+                </span>
                 {[
                   "Bible Commentary",
                   "Church History",
@@ -188,7 +215,11 @@ const Page = () => {
                   "Ministry",
                   "Christian Ethics",
                 ].map((term) => (
-                  <Link key={term} href="/resources" className="hover:text-[#c48a17]">
+                  <Link
+                    key={term}
+                    href="/resources"
+                    className="hover:text-[#c48a17]"
+                  >
                     {term}
                   </Link>
                 ))}
@@ -218,7 +249,12 @@ const Page = () => {
                         {type.description}
                       </p>
                       <p className="mt-5 text-xs font-bold text-[#c48a17]">
-                        {type.count}
+                        {
+                          resources.filter(
+                            (resource) => resource.category === type.category,
+                          ).length
+                        }{" "}
+                        available
                       </p>
                     </article>
                   );
@@ -229,55 +265,68 @@ const Page = () => {
             <section className="mt-10">
               <h2 className="text-2xl font-bold">Featured Resources</h2>
               <div className="mt-3 h-1 w-16 bg-[#f5b739]" />
-              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {featuredResources.map((resource) => (
-                  <article
-                    key={resource.title}
-                    className="overflow-hidden rounded-md border border-[#0b3327]/10 bg-white shadow-[0_12px_30px_rgba(10,51,39,0.06)]"
-                  >
-                    <div
-                      className={`flex h-44 items-center justify-center px-5 text-center text-white ${resource.cover}`}
+              {resourcesQuery.isLoading ? (
+                <p className="mt-6 text-sm text-[#31463f]">
+                  Loading published resources…
+                </p>
+              ) : visibleResources.length === 0 ? (
+                <p className="mt-6 text-sm text-[#31463f]">
+                  No published resources match your search yet.
+                </p>
+              ) : (
+                <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                  {visibleResources.map((resource) => (
+                    <article
+                      key={resource.id}
+                      className="overflow-hidden rounded-md border border-[#0b3327]/10 bg-white shadow-[0_12px_30px_rgba(10,51,39,0.06)]"
                     >
-                      <div>
-                        <p className="font-serif text-lg font-bold uppercase leading-6">
-                          {resource.title}
-                        </p>
-                        <p className="mt-3 text-xs text-white/72">
-                          {resource.author}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="p-4">
-                      <h3 className="text-sm font-extrabold leading-tight">
-                        {resource.title}
-                      </h3>
-                      <p className="mt-1 text-xs text-[#31463f]">
-                        {resource.author}
-                      </p>
-                      <p className="mt-2 text-xs font-bold text-[#c48a17]">
-                        {resource.type}
-                      </p>
-                      <p className="mt-3 min-h-16 text-xs leading-5 text-[#31463f]">
-                        {resource.description}
-                      </p>
-                      <Button
-                        variant="outline"
-                        className="mt-4 h-9 w-full rounded-md bg-white text-xs font-bold text-[#0b4b39] shadow-none"
-                      >
-                        {resource.action}
-                        {resource.action === "Play" ? (
-                          <Play className="size-3" />
+                      <div className="flex h-44 items-center justify-center bg-[#eef5f2] p-4">
+                        {resource.thumbnailUrl ? (
+                          <img
+                            src={resource.thumbnailUrl}
+                            alt={`Cover for ${resource.title}`}
+                            className="h-full w-full object-contain"
+                          />
                         ) : (
-                          <ArrowRight className="size-3" />
+                          <BookOpen className="size-10 text-[#0b4b39]" />
                         )}
-                      </Button>
-                    </div>
-                  </article>
-                ))}
-              </div>
+                      </div>
+                      <div className="p-4">
+                        <h3 className="line-clamp-2 text-sm font-extrabold leading-tight">
+                          {resource.title}
+                        </h3>
+                        <p className="mt-1 text-xs text-[#31463f]">
+                          {resource.author || "Author not specified"}
+                        </p>
+                        <p className="mt-2 text-xs font-bold text-[#c48a17]">
+                          {categoryLabel[resource.category]}
+                        </p>
+                        <p className="mt-3 line-clamp-2 min-h-10 text-xs leading-5 text-[#31463f]">
+                          {resource.description ||
+                            resource.abstract ||
+                            "No description provided."}
+                        </p>
+                        <Button
+                          asChild
+                          variant="outline"
+                          className="mt-4 h-9 w-full rounded-md bg-white text-xs font-bold text-[#0b4b39] shadow-none"
+                        >
+                          <Link href={`/resources/${resourceSlug(resource)}`}>
+                            View resource <ArrowRight className="size-3" />
+                          </Link>
+                        </Button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
               <div className="mt-7 flex justify-center">
-                <Button className="h-11 rounded-md bg-[#003f2b] px-7 text-sm font-semibold text-white shadow-none hover:bg-[#07533a]">
-                  View All Resources
+                <Button
+                  onClick={() => setShowAll((value) => !value)}
+                  disabled={filteredResources.length <= 4}
+                  className="h-11 rounded-md bg-[#003f2b] px-7 text-sm font-semibold text-white shadow-none hover:bg-[#07533a]"
+                >
+                  {showAll ? "Show Featured" : "View All Resources"}
                   <ArrowRight className="size-4" strokeWidth={2.5} />
                 </Button>
               </div>
@@ -291,28 +340,39 @@ const Page = () => {
                 Library Announcements
               </h2>
               <div className="mt-5 space-y-5">
-                {announcements.map((item) => {
-                  const Icon = item.icon;
+                {announcements.length ? (
+                  announcements.slice(0, 3).map((item) => {
+                    const Icon =
+                      item.kind === "EVENT"
+                        ? CalendarClock
+                        : item.category === "ACADEMIC"
+                          ? BookOpen
+                          : Bell;
 
-                  return (
-                    <article key={item.title} className="flex gap-3">
-                      <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-[#eef5f2] text-[#0b4b39]">
-                        <Icon className="size-5" strokeWidth={1.6} />
-                      </div>
-                      <div>
-                        <h3 className="text-sm font-extrabold">
-                          {item.title}
-                        </h3>
-                        <p className="mt-1 text-xs leading-5 text-[#31463f]">
-                          {item.description}
-                        </p>
-                      </div>
-                    </article>
-                  );
-                })}
+                    return (
+                      <article key={item.title} className="flex gap-3">
+                        <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-[#eef5f2] text-[#0b4b39]">
+                          <Icon className="size-5" strokeWidth={1.6} />
+                        </div>
+                        <div>
+                          <h3 className="text-sm font-extrabold">
+                            {item.title}
+                          </h3>
+                          <p className="mt-1 text-xs leading-5 text-[#31463f]">
+                            {item.summary || "No summary has been provided."}
+                          </p>
+                        </div>
+                      </article>
+                    );
+                  })
+                ) : (
+                  <p className="text-sm text-[#50625c]">
+                    No published announcements yet.
+                  </p>
+                )}
               </div>
               <Link
-                href="/resources"
+                href="/resources/announcements"
                 className="mt-6 flex items-center gap-2 text-sm font-bold text-[#c48a17] hover:text-[#0b4b39]"
               >
                 View All Announcements
@@ -323,10 +383,10 @@ const Page = () => {
             <section className="rounded-md bg-[#f8faf9] p-6 shadow-[0_12px_30px_rgba(10,51,39,0.06)] ring-1 ring-[#0b3327]/5">
               <h2 className="text-lg font-bold">Quick Links</h2>
               <div className="mt-5 space-y-3">
-                {quickLinks.map((link, index) => (
+                {quickLinks.map(({ label, href }, index) => (
                   <Link
-                    key={link}
-                    href="/resources"
+                    key={label}
+                    href={href}
                     className="flex items-center justify-between rounded-md bg-white px-3 py-2 text-sm font-semibold text-[#0b3327] ring-1 ring-[#0b3327]/5 hover:text-[#c48a17]"
                   >
                     <span className="flex items-center gap-2">
@@ -337,7 +397,7 @@ const Page = () => {
                       ) : (
                         <CheckCircle2 className="size-4 text-[#0b4b39]" />
                       )}
-                      {link}
+                      {label}
                     </span>
                     <ChevronRight className="size-4" />
                   </Link>

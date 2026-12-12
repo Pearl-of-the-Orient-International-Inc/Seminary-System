@@ -13,6 +13,7 @@ export const instructorAllowedPaths = [
   "/portal/lms/assignments",
   "/portal/lms/examinations",
   "/portal/lms/study-materials",
+  "/portal/resources",
   "/portal/academics/attendance",
   "/portal/academics/thesis-dissertation",
   "/portal/academics/timetable",
