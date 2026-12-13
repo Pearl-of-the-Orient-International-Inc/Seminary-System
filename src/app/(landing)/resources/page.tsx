@@ -4,7 +4,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Archive,
@@ -95,7 +95,7 @@ const quickLinks = [
   { label: "Citation Generator", href: "/resources/citation-generator" },
 ];
 
-const Page = () => {
+const ResourcesContent = () => {
   const params = useSearchParams();
   const [search, setSearch] = useState(() => params.get("search") ?? "");
   const [category, setCategory] = useState<
@@ -435,5 +435,19 @@ const Page = () => {
     </main>
   );
 };
+
+const Page = () => (
+  <Suspense
+    fallback={
+      <main className="min-h-screen bg-white text-[#0b3327]">
+        <div className="container mx-auto px-6 py-24 text-sm text-[#50625c] lg:px-20">
+          Loading Digital Library…
+        </div>
+      </main>
+    }
+  >
+    <ResourcesContent />
+  </Suspense>
+);
 
 export default Page;

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Bookmark, Clock3, Search, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -48,7 +48,7 @@ const tabs = [
   ["searches", "Saved Searches"],
 ] as const;
 
-export default function MyLibraryPage() {
+function MyLibraryContent() {
   const query = useSearchParams();
   const requestedTab = query.get("tab");
   const tab = tabs.some(([value]) => value === requestedTab)
@@ -260,5 +260,21 @@ export default function MyLibraryPage() {
         )}
       </div>
     </main>
+  );
+}
+
+export default function MyLibraryPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-[#f8faf9] px-6 py-12 text-[#0b3327] lg:px-20">
+          <p className="mx-auto max-w-6xl text-sm text-[#50625c]">
+            Loading your library…
+          </p>
+        </main>
+      }
+    >
+      <MyLibraryContent />
+    </Suspense>
   );
 }
